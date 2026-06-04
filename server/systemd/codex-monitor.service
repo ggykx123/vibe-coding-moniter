@@ -1,0 +1,19 @@
+[Unit]
+Description=Codex Monitor HTTP Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/codex_moniter
+Environment=CODEX_MONITOR_HOST=0.0.0.0
+Environment=CODEX_MONITOR_PORT=5005
+Environment=CODEX_MONITOR_STATE_FILE=/var/lib/codex-monitor/status.json
+# Set to 1 if no wrapper writes state and the daemon should infer WORKING from local Codex processes.
+Environment=CODEX_MONITOR_PROCESS_DETECT=0
+ExecStart=/usr/bin/python3 -m server.codex_monitor_server serve
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
