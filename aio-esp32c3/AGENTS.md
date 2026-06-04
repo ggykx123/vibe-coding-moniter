@@ -1,0 +1,13 @@
+- On Linux, if `cargo` or `rg` fails, ask user to set `allow_login_shell = false` in `.codex/config.toml`.
+- Embedded Rust (`no_std`) project for esp32c3. Use `esp-hal`, `esp-radio`, and `embassy` for async.
+- Code MUST be reliable, concise, and hardware-aware, no unnecessary error catching, avoid "java-style" over-engineering, code should be like poetry—minimalist and elegant.
+- Entry point is `async fn main()` in `src/main.rs`.
+- Do not remove unused imports after `cargo check`.
+- Simply execute `cargo run`, already configured. If got `Failed to open serial port /dev/xxx`, ask user to run `sudo chmod 777`.
+- Board docs `docs/esp32c3-luat.md` (zh-cn), use regexp `^## ` to list headers.
+- AP page for simple init settings `src/ap.html`.
+- Panel page for daily use `src/panel.html` + `src/panel.js`.
+- Use mqtt + json for now, protobuf in the future.
+
+- Currently we are using the leading edge embedded-tls from git, you can `grep embedded-tls Cargo.toml`. The source code is downloaded by cargo into dir `/home/kkocdko/.cargo/git/checkouts/embedded-tls-9a1200a1e89ff39a-shallow/bd13e11/`.
+- Also, with `/home/kkocdko/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/esp-hal-1.1.0/`.

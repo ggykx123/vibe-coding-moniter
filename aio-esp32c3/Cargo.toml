@@ -1,0 +1,59 @@
+[package]
+name = "aio-esp32c3"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.94"
+
+[dependencies]
+esp-hal = { version = "1.1", features = ["esp32c3", "unstable", "defmt"] }
+esp-rtos = { version = "0.3", features = ["esp32c3", "embassy", "esp-alloc", "esp-radio"] }
+esp-alloc = { version = "0.10", features = ["defmt"] }
+esp-bootloader-esp-idf = { version = "0.5", features = ["esp32c3"] }
+esp-println = { version = "0.17", features = ["esp32c3", "defmt-espflash"] }
+esp-backtrace = { version = "0.19", features = ["esp32c3", "panic-handler", "defmt"] }
+esp-radio = { version = "0.18", features = ["ble", "coex", "esp-alloc", "esp32c3", "defmt", "unstable", "wifi"] }
+esp-storage = { version = "0.9", features = ["esp32c3"] }
+embedded-hal = "1"
+embedded-hal-async = "1"
+embedded-io-async = "0.7"
+defmt = { version = "1", features = ["alloc"] }
+critical-section = "1"
+embassy-executor = "0.10"
+embassy-futures = "0.1"
+embassy-sync = "0.8"
+embassy-embedded-hal = "0.6"
+embassy-time = { version = "0.5", features = ["defmt"] }
+embassy-net = { version = "0.9", features = ["dhcpv4-hostname", "medium-ethernet", "tcp", "defmt"] }
+leasehund = "0.5"
+# trouble-host = { version = "0.6", features = ["default-packet-pool-mtu-255", "derive", "scan"] }
+# embedded-tls = { git = "https://github.com/drogue-iot/embedded-tls", rev = "bd13e11ce9c7605baf7018ef2b0f353ae6693016", version = "0.19", default-features = false, features = ["rsa"] }
+embedded-tls = { version = "0.18", default-features = false, features = ["defmt"] }
+embedded-tls-hardware = { path = "../crates/embedded-tls-hardware", features = ["esp-hal"] }
+minimq = "0.12"
+serde = { version = "1", default-features = false, features = ["derive"] }
+serde-json-core = { version = "0.6", default-features = false }
+sequential-storage = "7"
+# aht30 = { version = "1", features = ["async", "defmt"] }
+aht30 = { path = "../crates/aht30", features = ["async", "defmt"] }
+smart-leds = "0.4"
+static_cell = "2"
+
+spin = { version = "0.9", default-features = false, features = ["once", "portable_atomic"] }
+
+# [patch.crates-io]
+# embassy-net = { path = "/home/kkocdko/.cargo/registry/src/rsproxy.cn-e3de039b2554c837/embassy-net-0.9.1", version = "0.9.1", features = [] }
+
+
+[profile.dev]
+opt-level = "s" # rust debug is too slow, for debug builds always builds with some optimization
+[profile.dev.package."*"]
+strip = true
+debug = false
+
+[profile.release]
+opt-level = "s"
+codegen-units = 1 # llvm can perform better optimizations using a single thread
+incremental = false
+lto = "fat"
+[profile.release.package."*"]
+strip = true

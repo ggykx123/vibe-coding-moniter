@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package main;
+
+// copied from old proj
+
+message ErrorResponse {
+  enum Kind {
+    UNKNOWN = 0;
+    SIGNUP_FAILED = 1;
+    SIGNUP_EXISTED = 2;
+    LOGIN_FAILED = 5;
+    USER_BANNED = 7;
+    PERMISSION_DENIED = 8;
+    PUBLISH_EMPTY = 9;
+  }
+  Kind kind = 1;
+  string message = 2;
+}
+
+message ListPostsResponse {
+  message PostBrief {
+    uint64 id = 1;
+    string user_name = 2;
+    uint64 created = 3;
+    string title = 4;
+    string content = 5;
+  }
+  repeated PostBrief entries = 1;
+}

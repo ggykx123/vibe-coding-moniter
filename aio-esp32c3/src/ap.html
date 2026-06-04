@@ -1,0 +1,195 @@
+<!doctype html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width" />
+  <!-- todo:favicon -->
+  <title>kmbed ap</title>
+  <style>
+    #\$lang_en_us:checked ~ *,
+    #\$lang_en_us:checked ~ * * {
+      --t-noscript: "You need to enable JavaScript in your browser.";
+      --t-wifi-ssid: "Network name (SSID):";
+      --t-wifi-password: "Password:";
+      --t-wifi-connect_idle: "Connect";
+      --t-device-id: "Device ID:";
+      --t-mqtt-host: "MQTT host:";
+      --t-mqtt-port: "MQTT port:";
+      --t-mqtt-password: "MQTT password:";
+    }
+    #\$lang_zh_cn:checked ~ *,
+    #\$lang_zh_cn:checked ~ * * {
+      --t-noscript: "您需要在浏览器中启用 JavaScript。";
+      --t-wifi-ssid: "网络名称 (SSID):";
+      --t-wifi-password: "密码:";
+      --t-wifi-connect_idle: "连接";
+      --t-device-id: "设备 ID:";
+      --t-mqtt-host: "MQTT 主机:";
+      --t-mqtt-port: "MQTT 端口:";
+      --t-mqtt-password: "MQTT 密码:";
+    }
+    #\$lang_zh_tw:checked ~ *,
+    #\$lang_zh_tw:checked ~ * * {
+      --t-noscript: "您需要在瀏覽器中啟用 JavaScript。";
+      --t-wifi-ssid: "網路名稱 (SSID):";
+      --t-wifi-password: "密碼:";
+      --t-wifi-connect_idle: "連接";
+      --t-device-id: "裝置 ID:";
+      --t-mqtt-host: "MQTT 主機:";
+      --t-mqtt-port: "MQTT 連接埠:";
+      --t-mqtt-password: "MQTT 密碼:";
+    }
+    html {
+      font-family: sans-serif;
+      color-scheme: dark light;
+    }
+    body {
+      margin: 4px 8px;
+    }
+    input[name="lang"] {
+      margin-right: -20px;
+    }
+    input[name="lang"] + label {
+      padding: 2px 6px 2px 22px;
+      vertical-align: 1px;
+    }
+    noscript::after {
+      position: absolute;
+      right: 0;
+      left: 0;
+      display: block;
+      height: 100vh;
+      padding: 8px;
+      content: var(--t-noscript);
+      background: Canvas;
+    }
+    noscript ~ label {
+      display: block;
+      padding: 6px 0 2px;
+    }
+    hr {
+      margin: 10px 0;
+    }
+    input#\$device_id,
+    input#\$mqtt_host,
+    input#\$mqtt_port,
+    input#\$mqtt_password,
+    input#\$wifi_ssid,
+    input#\$wifi_password {
+      width: 220px;
+      padding: 4px;
+    }
+    label[for="$device_id"]::after {
+      content: var(--t-device-id);
+    }
+    label[for="$mqtt_host"]::after {
+      content: var(--t-mqtt-host);
+    }
+    label[for="$mqtt_port"]::after {
+      content: var(--t-mqtt-port);
+    }
+    label[for="$mqtt_password"]::after {
+      content: var(--t-mqtt-password);
+    }
+    label[for="$wifi_ssid"]::after {
+      content: var(--t-wifi-ssid);
+    }
+    label[for="$wifi_password"]::after {
+      content: var(--t-wifi-password);
+    }
+    button#\$wifi_connect {
+      display: block;
+      min-width: 50px;
+      margin: 16px auto 0 0;
+      line-height: 1.5;
+    }
+    button#\$wifi_connect.state-idle::after {
+      content: var(--t-wifi-connect_idle);
+    }
+  </style>
+</head>
+<body>
+  <input type="radio" name="lang" id="$lang_en_us" value="en_us" checked />
+  <label for="$lang_en_us">English</label>
+  <input type="radio" name="lang" id="$lang_zh_cn" value="zh_cn" />
+  <label for="$lang_zh_cn">简体中文</label>
+  <input type="radio" name="lang" id="$lang_zh_tw" value="zh_tw" />
+  <label for="$lang_zh_tw">正體中文</label>
+  <noscript></noscript>
+  <br />
+  <br />
+  <label for="$device_id"></label>
+  <input id="$device_id" maxlength="16" />
+  <label for="$mqtt_host"></label>
+  <input id="$mqtt_host" maxlength="64" />
+  <label for="$mqtt_port"></label>
+  <input id="$mqtt_port" maxlength="8" />
+  <label for="$mqtt_password"></label>
+  <input id="$mqtt_password" maxlength="16" />
+  <br />
+  <label for="$wifi_ssid"></label>
+  <input id="$wifi_ssid" maxlength="32" />
+  <label for="$wifi_password"></label>
+  <input id="$wifi_password" maxlength="64" />
+  <button id="$wifi_connect" class="state-idle"></button>
+  <!-- 有个问题，如果已经连上了，怎么断开？比如用户可能想换个新的路由器？以后可能三连点按钮来断开 -->
+  <script>
+    "use strict";
+    // match best-fit language
+    for (const lang of navigator.languages) {
+      if (lang === "en" || lang.startsWith("en-")) $lang_en_us.click();
+      else if (lang === "zh" || lang === "zh-CN") $lang_zh_cn.click();
+      else if (lang.startsWith("zh-")) lang_zh_tw.click();
+      // else if (lang === "ja" || lang.startsWith("ja-")) lang_ja_jp.click();
+      else continue;
+      break;
+    }
+    const loadConfig = async () => {
+      const response = await fetch("/api/get-config");
+      const arr = (await response.text()).split("\x1f");
+      console.log(arr);
+      const getField = () => arr.shift().split("=").pop();
+      $device_id.value = getField();
+      $mqtt_host.value = getField();
+      $mqtt_port.value = getField();
+      $mqtt_password.value = getField();
+      $wifi_ssid.value = getField();
+      $wifi_password.value = getField();
+    };
+    setTimeout(loadConfig, 200);
+    $wifi_connect.onclick = async () => {
+      if ($wifi_ssid.value === "") return alert("ssid is empty");
+      if ($mqtt_host.value === "") return alert("mqtt host is empty");
+      if ($mqtt_port.value === "") return alert("mqtt port is empty");
+      const response = await fetch("/api/wifi-try-connect", {
+        method: "POST",
+        body:
+          `device_id=${$device_id.value}\x1f` +
+          `mqtt_host=${$mqtt_host.value}\x1f` +
+          `mqtt_port=${$mqtt_port.value}\x1f` +
+          `mqtt_password=${$mqtt_password.value}\x1f` +
+          `wifi_ssid=${$wifi_ssid.value}\x1f` +
+          `wifi_password=${$wifi_password.value}\x1f`,
+      });
+      const decoder = new TextDecoderStream();
+      const reader = response.body.pipeThrough(decoder).getReader();
+      let text = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        text += value;
+        const latest = text.match(/\[.+?\]/g)?.pop();
+        if (latest === "[connecting_wifi]")
+          $wifi_connect.className = "state-connecting-wifi";
+        if (latest === "[connecting_server]")
+          $wifi_connect.className = "state-connecting-server";
+        if (latest === "[connected]")
+          $wifi_connect.className = "state-connected";
+        console.log({ latest });
+        $wifi_connect.textContent = latest + " ";
+      }
+      // 如果当前未连接：尝试连接
+      // 如果当前已经连接：尝试保存，关闭ap
+      // 如果连接失败：给用户提示
+    };
+  </script>
+</body>
